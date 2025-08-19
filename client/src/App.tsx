@@ -1,4 +1,5 @@
 import './App.css';
+import { SignUpForm } from './components/SignUpForm';
 
 function App() {
   return (
@@ -6,15 +7,15 @@ function App() {
       <div className="gradient"></div>
       <div className="grid"></div>
       <div className="container">
-        <h1 className="title">Under Construction</h1>
-        <p className="description">
-          Your app is under construction. It's being built right now!
-        </p>
-        <div className="dots">
-          <div className="dot"></div>
-          <div className="dot"></div>
-          <div className="dot"></div>
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-center mb-2">Welcome</h1>
+          <p className="text-center text-gray-600 mb-8">
+            Join us today and create your account
+          </p>
         </div>
+        
+        <SignUpForm />
+        
         <footer className="footer">
           Built with ❤️ by{" "}
           <a href="https://app.build" target="_blank" className="footer-link">

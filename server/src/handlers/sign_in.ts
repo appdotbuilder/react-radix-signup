@@ -1,24 +1,50 @@
+import { db } from '../db';
+import { usersTable } from '../db/schema';
+import { eq } from 'drizzle-orm';
 import { type SignInInput, type SignInResponse } from '../schema';
 
 export async function signIn(input: SignInInput): Promise<SignInResponse> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is:
-    // 1. Find user by email in the database
-    // 2. Compare the provided password with stored hash using bcrypt
-    // 3. Return success response with public user data if authentication succeeds
-    // 4. Return error response if authentication fails
-    
-    // Placeholder response - should be replaced with actual implementation
+  try {
+    // Find user by email
+    const users = await db.select()
+      .from(usersTable)
+      .where(eq(usersTable.email, input.email))
+      .execute();
+
+    if (users.length === 0) {
+      return {
+        success: false,
+        message: 'Invalid email or password'
+      };
+    }
+
+    const user = users[0];
+
+    // Compare password with stored hash using Bun's password utilities
+    const isPasswordValid = await Bun.password.verify(input.password, user.password_hash);
+
+    if (!isPasswordValid) {
+      return {
+        success: false,
+        message: 'Invalid email or password'
+      };
+    }
+
+    // Return success response with public user data
     return {
-        success: true,
-        user: {
-            id: 1, // Placeholder ID
-            email: input.email,
-            first_name: 'John', // Placeholder data
-            last_name: 'Doe', // Placeholder data
-            created_at: new Date(),
-            updated_at: new Date()
-        },
-        message: 'User signed in successfully'
+      success: true,
+      user: {
+        id: user.id,
+        email: user.email,
+        first_name: user.first_name,
+        last_name: user.last_name,
+        created_at: user.created_at,
+        updated_at: user.updated_at
+      },
+      message: 'User signed in successfully'
     };
+  } catch (error) {
+    console.error('Sign in failed:', error);
+    throw error;
+  }
 }
